@@ -66,13 +66,12 @@ poll_fee_txs() {
 mine() {
     local poisson=()
     bootstrap
-    if [ "$POISSON" = true ]; then
-        echo "Mining with Poisson distribution (10 minutes on average)..."
-        poisson=(--poisson)
-    else
-        echo "Mining a block every 10 minutes..."
-    fi
-    $MINER --cli="$CLI" generate --grind-cmd="$GRIND" --min-nbits --descriptor="$MINING_DESC" "${poisson[@]}" --ongoing
+    while true; do
+        $MINER --cli="$CLI" generate --grind-cmd="bitcoin-util grind" --min-nbits \
+        --descriptor="$MINING_DESC" --set-block-time=-1
+        echo "mined block $($CLI getblockcount) $($CLI getbestblockhash)"
+        sleep ${MINING_TIME}s
+    done
 }
 
 # docker stop sends SIGTERM to PID 1: stop mining and shut bitcoind down cleanly

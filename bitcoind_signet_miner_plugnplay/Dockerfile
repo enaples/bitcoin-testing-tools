@@ -26,7 +26,7 @@ RUN apt-get update -qq && apt-get install -qq -y --no-install-recommends \
 
 ENV TZ=Europe/Rome
 ENV WALLET="sig_miner_wallet"
-ENV POISSON=true
+ENV MINIG_TIME=30
 
 COPY --from=bitcoin /out/ /
 
