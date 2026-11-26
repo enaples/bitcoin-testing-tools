@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 ARG OS_VER=noble
 ARG BITCOIND_VER=28.1
-ARG CLN_VER=26.06.10
+ARG CLN_VER=26.12rc1
 # LSPS plugin (cln-lsps-service / cln-lsps-client) built from
 # ElementsProject/lightning#8948, which adds MPP support to the LSPS2 service and
 # is not in any release. Pinned to the PR head; bump to follow the PR.
