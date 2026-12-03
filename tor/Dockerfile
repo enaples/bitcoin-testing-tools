@@ -25,12 +25,10 @@ RUN apt-get install -qq -y tor deb.torproject.org-keyring
 RUN apt-get install -y dnsutils ntpdate
 COPY create-conf.sh /usr/local/bin
 COPY add_hidden /usr/local/bin
-COPY wait-for-bitcoind.sh /usr/local/bin
 COPY tor-entrypoint.sh /usr/local/bin/tor-entrypoint.sh
 RUN chmod +x /usr/local/bin/create-conf.sh
 RUN chmod +x /usr/local/bin/add_hidden
 RUN chmod +x /usr/local/bin/tor-entrypoint.sh
-RUN chmod +x /usr/local/bin/wait-for-bitcoind.sh
 
 RUN usermod -a -G debian-tor root
 
