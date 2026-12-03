@@ -18,7 +18,7 @@ services:
       context: bitcoind_signet_miner_plugnplay
     image: bitcoind_signet_miner
     environment:
-      - POISSON=false
+      - MINING_TIME=10
     volumes:
       - shared_vol_btc:/bitcoind
     depends_on:
