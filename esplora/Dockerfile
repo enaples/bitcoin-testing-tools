@@ -1,10 +1,19 @@
-FROM node:18-alpine
+# syntax=docker/dockerfile:1
+# Blockstream Esplora explorer, built and served at container start.
+#
+# The source is fetched from ESPLORA_REPO at ESPLORA_REF. The ref is re-checked on
+# every build, so new commits on a branch are picked up; set a commit SHA to pin it.
+ARG NODE_VERSION=26
 
-# Clone Blockstream Esplora repository
-RUN apk add --no-cache git bash curl && \
-    git clone --depth 1 https://github.com/Blockstream/esplora.git /app && \
-    apk del git
+FROM node:${NODE_VERSION}-alpine
+ARG ESPLORA_REPO=https://github.com/Blockstream/esplora.git
+ARG ESPLORA_REF=master
 
+# bash: build.sh is a bash script. Esplora pins its Node version in .nvmrc
+# (26.12.1 on master); keep NODE_VERSION's major in step with it.
+RUN apk add --no-cache bash curl
+
+ADD ${ESPLORA_REPO}#${ESPLORA_REF} /app
 WORKDIR /app
 
 # Set default environment variables
@@ -12,7 +21,7 @@ ENV FLAVOR="bitcoin-signet"
 ENV PORT=8000
 ENV BASE_HREF="/"
 
-# Install dependencies
+# Install dependencies (postinstall also installs client/ and prerender-server/)
 RUN npm install
 
 # Install serve globally for serving the built files
