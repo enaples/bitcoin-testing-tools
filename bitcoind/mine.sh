@@ -1,13 +1,6 @@
 #!/bin/bash
 set -Eeuo pipefail
 
-# Mining modes (upstream signet miner, minimum difficulty):
-#   POISSON=true   random block intervals, 10 minutes on average
-#   POISSON=false  one block every 10 minutes
-# Faster blocks are not possible: signet retargets the difficulty every 2016
-# blocks towards 10 minutes, and bitcoin-util grind would end up using every
-# CPU core to keep up.
-
 CLI="bitcoin-cli -datadir=/bitcoind -rpcwallet=$WALLET"
 MINER="/data/contrib/signet/miner"
 GRIND="bitcoin-util grind"
@@ -64,7 +57,6 @@ poll_fee_txs() {
 }
 
 mine() {
-    local poisson=()
     bootstrap
     while true; do
         $MINER --cli="$CLI" generate --grind-cmd="bitcoin-util grind" --min-nbits \
