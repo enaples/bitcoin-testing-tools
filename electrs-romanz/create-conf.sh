@@ -11,5 +11,4 @@ db_dir = "/electrum/db"
 
 # Logging
 log_filters = "INFO"
-timestamp = true
 EOF
