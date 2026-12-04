@@ -6,7 +6,7 @@
 # Linux binaries.
 
 ARG GREENLIGHT_REPO=https://github.com/enaples/greenlight.git
-ARG GREENLIGHT_REF=working-with-signet
+ARG GREENLIGHT_REF=signet-integration
 ARG PROTOC_VERSION=3.19.3
 ARG CFSSL_VERSION=1.6.5
 ARG BITCOIN_VERSION=28.2
@@ -56,11 +56,13 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
     mkdir -p /opt/gl/release && \
     cp target/release/gl-plugin target/release/gl-signerproxy /opt/gl/release/
 
-# Python and the venv live under /opt so the final stage can copy them as is.
 ENV UV_PYTHON_INSTALL_DIR=/opt/uv-python \
     UV_PROJECT_ENVIRONMENT=/opt/venv \
     UV_LINK_MODE=copy \
     UV_COMPILE_BYTECODE=1
+
+# Build-only settings: Python and the venv go under /opt, where the runtime
+# stage copies them from (/opt/uv-python and /opt/venv below).
 RUN --mount=type=cache,target=/root/.cache/uv \
     --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/repo/target \
@@ -84,10 +86,12 @@ COPY --from=builder /opt/venv /opt/venv
 ENV PATH=/opt/venv/bin:$PATH \
     CARGO_TARGET_DIR=/opt/gl \
     RUST_PROFILE=release \
-    CLNVM_CACHE_DIR=/opt/clnvm
+    CLNVM_CACHE_DIR=/opt/clnvm \
+    BITCOIND_EXTERNAL=1 \
+    GL_BIND_HOST=0.0.0.0
 
-COPY entrypoint.sh /usr/local/bin/gl-testserver-entrypoint.sh
-ENTRYPOINT ["/usr/local/bin/gl-testserver-entrypoint.sh"]
+COPY entrypoint.sh /usr/local/bin/entrypoint.sh
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 
 HEALTHCHECK --interval=10s --timeout=5s --start-period=30m \
-  CMD test -f /data/client.env
+  CMD test -f /data/metadata.json
