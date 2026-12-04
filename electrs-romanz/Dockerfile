@@ -17,7 +17,9 @@ ENV PATH="/root/.cargo/bin:$PATH"
 RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | \
     sh -s -- -y --default-toolchain ${RUST_VER} --profile minimal
 
-ARG ELECTRS_VERSION="0.9.13"
+# 0.9.x can't parse Bitcoin Core 28's list-typed `warnings` RPC field;
+# 0.12+ requires Bitcoin Core 31+, so stay on 0.11.x until bitcoind is upgraded.
+ARG ELECTRS_VERSION="0.11.1"
 ENV BTC_HOST="btc_sig_miner"
 ENV BTC_P2P_PORT=38333
 ENV BTC_RPC_PORT=38332

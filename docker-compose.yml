@@ -15,7 +15,7 @@ services:
   btc_sig_miner:
     container_name: btc_sig_miner
     build:
-      context: bitcoind_signet_miner_plugnplay
+      context: bitcoind
     image: bitcoind_signet_miner
     environment:
       - MINING_TIME=10
@@ -155,13 +155,16 @@ services:
       - net.ipv4.ip_local_port_range=40000 40199
       - net.ipv4.tcp_tw_reuse=1
     environment:
-      - GL_TESTSERVER_BITCOIND_RPC=http://bitcoin:bitcoin@btc_sig_miner:38332
-      - GL_TESTING_ADVERTISE_HOST=${GL_ADVERTISE_HOST:-0.0.0.0}
-      - GL_TESTING_BIND_HOST=0.0.0.0
-      - GL_TESTING_SCHEDULER_PORT=2601
-      # LSPS2 node every Greenlight node peers with. Its node id is read from
-      # the file cln writes on its volume; GL_LSP=<node_id>@<host>:<port> overrides it.
-      - GL_TESTING_LSP=${GL_LSP:-}
+      - TEST_NETWORK=signet
+      - BITCOIND_RPC_HOST=btc_sig_miner
+      - BITCOIND_RPC_PORT=38332
+      - BITCOIND_RPC_USER=bitcoin
+      - BITCOIND_RPC_PASSWORD=bitcoin
+      - BITCOIND_WALLET=sig_miner_wallet
+      - BITCOIND_CAN_MINE=0
+      - GL_ADVERTISE_HOST=${GL_ADVERTISE_HOST:-localhost}
+      - GL_SCHEDULER_PORT=2601
+      - GL_PEERS=${GL_PEERS:-}
       - GL_LSP_NODE_ID_FILE=/lightningd/node_id
       - GL_LSP_ADDR=cln:39735
     ports:
