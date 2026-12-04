@@ -130,3 +130,6 @@ dmypy.json
 
 # Liquid
 liquid_miner.sh
+
+# Claude
+.claude
