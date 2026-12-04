@@ -38,6 +38,6 @@ experimental-lsps2-promise-secret=$(head -c 32 /dev/urandom | od -An -v -tx1 | t
 plugin=/usr/local/lib/cln-plugins/lsps2_policy.py
 # No forwarding fee: the service takes the opening fee from one MPP part and
 # forwards the others in full, so any fee on the JIT channel fails those parts
-fee-base=0
+fee-base=10
 fee-per-satoshi=0
 EOF
