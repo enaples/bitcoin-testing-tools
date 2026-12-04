@@ -13,7 +13,7 @@ clnrest-port=$CLNREST_PORT
 clnrest-host=0.0.0.0
 
 developer
-experimental-dual-fund
+# experimental-dual-fund
 large-channels
 
 ignore-fee-limits=true
