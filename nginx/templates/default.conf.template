@@ -36,15 +36,20 @@ server {
     }
 }
 
-# Liquid: electrs-liquid API only (no liquid explorer yet), at / and /api/.
+# Liquid: esplora-liquid at /, electrs-liquid API at /api/ (both from the liquid profile).
 server {
     listen 9090;
 
-    location / {
+    location /api/ {
         if ($request_method = 'OPTIONS') { return 204; }
 
         set $electrs_liquid http://${ELECTRS_LIQUID_HOST}:${ELECTRS_LIQUID_HTTP_PORT};
         rewrite ^/api/(.*)$ /$1 break;
         proxy_pass $electrs_liquid;
+    }
+
+    location / {
+        set $esplora_liquid http://${ESPLORA_LIQUID_HOST}:${ESPLORA_LIQUID_PORT};
+        proxy_pass $esplora_liquid;
     }
 }
