@@ -3,7 +3,7 @@ ARG OS_VER=noble
 FROM ${OS}:${OS_VER}
 ARG DEBIAN_FRONTEND=noninteractive
 
-# On one elements node:
+# Leave empty to have the entrypoint read it from the node at start. By hand, on one elements node:
 # elements-cli -conf=/elementsd/elements.conf getblock $(elements-cli -conf=/elementsd/elements.conf getblockhash 0) 2 | jq .tx[1].vin[0].txid
 ENV CUSTOM_LIQUID_ISSUANCE_PREVOUT=""
 ENV BTC_HOST="btc_sig_miner"
@@ -62,4 +62,4 @@ CMD ["electrs", \
     "--cookie", "$ELM_USER:$ELM_PASS", \
     "--http-addr", "0.0.0.0:$ELECTRS_HTTP_PORT", \
     "--electrum-rpc-addr", "0.0.0.0:$ELECTRS_ELECTRUM_RPC_PORT", \
-    "--initial-issuance-prevout", "$CUSTOM_LIQUID_ISSUANCE_PREVOUT"]
+    "--initial-issuance-prevtx", "$CUSTOM_LIQUID_ISSUANCE_PREVOUT"]
