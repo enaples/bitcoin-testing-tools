@@ -1,5 +1,3 @@
-version: "3"
-
 services:
   tor:
     container_name: tor
@@ -71,6 +69,42 @@ services:
       - FLAVOR=bitcoin-signet
       - PORT=8000
 
+  # Liquid services: the federation (liquid1..N) is started by setup-liquid-federation.sh,
+  # outside this file, so these only run with the liquid profile, once it is up:
+  #   NATIVE_ASSET_ID=$(docker exec liquid1 elements-cli -conf=/elementsd/elements.conf getsidechaininfo | jq -r .pegged_asset) \
+  #     docker compose --profile liquid up -d
+  # Explorer and API at http://localhost:9090. No volumes: every federation setup is a new
+  # chain, so after re-running the setup script recreate both with --force-recreate.
+
+  # Blockstream electrs (liquid)
+  electrs-liquid:
+    container_name: electrs-liquid
+    profiles: [liquid]
+    build:
+      context: electrs-liquid
+    image: electrs_liquid
+    environment:
+      - ELM_HOST=liquid1
+      - ELM_PORT=39884
+    ports:
+      - 3030:3030
+      - 60701:60701
+
+  # Liquid Esplora: same image as esplora-bitcoin (built by it), liquid-signet flavor.
+  # NATIVE_ASSET_ID is taken from the shell: the federation's pegged asset.
+  esplora-liquid:
+    container_name: esplora-liquid
+    profiles: [liquid]
+    image: esplora
+    pull_policy: never
+    depends_on:
+      - electrs-liquid
+      - nginx
+    environment:
+      - FLAVOR=liquid-signet
+      - PORT=8000
+      - NATIVE_ASSET_ID
+
   nginx:
     container_name: nginx
     image: nginx:1.27
@@ -81,6 +115,7 @@ services:
     ports:
       - 60602:60602
       - 60502:60502
+      - 60702:60702
       - 8080:8080
       - 9090:9090
 
