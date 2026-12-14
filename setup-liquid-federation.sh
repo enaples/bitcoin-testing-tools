@@ -10,7 +10,7 @@ BTC_CONTAINER="btc_sig_miner"
 NETWORK_NAME="bitcoin-testing-tools_default"
 
 # Liquid configuration
-LIQUID_IMAGE="liquid:23.2.1"
+LIQUID_IMAGE="liquid:23.3.1"
 NUM_NODES=5              # Total number of federation nodes
 REQUIRED_SIGS=3          # M in M-of-N multisig
 BASE_RPC_PORT=39884      # Starting RPC port
