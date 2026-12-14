@@ -1,5 +1,5 @@
 ARG OS=ubuntu
-ARG OS_VER=jammy
+ARG OS_VER=noble
 FROM ${OS}:${OS_VER} AS os-base
 ARG DEBIAN_FRONTEND=noninteractive
 
@@ -16,7 +16,7 @@ FROM os-base AS elements-install
 ARG DEBIAN_FRONTEND=noninteractive
 
 # Install c-lightning
-ENV ELEMENTSD_VER="23.3.1"
+ENV ELEMENTSD_VER="23.3.4"
 ENV ELEMENTS_NETWORK="liquidsignet"
 ENV ELEMENTS_RPCPORT=38884
 ENV ELEMENTS_PORT=38886
