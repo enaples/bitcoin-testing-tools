@@ -74,7 +74,7 @@ RUN cln-download-verified.sh clightning-v${CLN_VER}.zip && \
     cd /tmp && \
     unzip -q clightning-v${CLN_VER}.zip && \
     cd clightning-v${CLN_VER} && \
-    ./configure && \
+    ./configure --prefix=/usr && \
     RUST_PROFILE=release uv run make && \
     RUST_PROFILE=release make install DESTDIR=/out
 
@@ -87,7 +87,8 @@ FROM cln-${TARGETARCH} AS cln
 ### Building Stage 4: LSPS plugin from the MPP pull request
 ##################################
 # Only the plugin crate is built: it talks JSON-RPC to the released lightningd,
-# so its two binaries replace the released ones.
+# so its two binaries replace the released ones. They must be installed under
+# /usr, the prefix of lightningd: it does not look for plugins in /usr/local.
 FROM rust:${RUST_VER}-slim-bookworm AS lsps
 ARG LSPS_REPO
 ARG LSPS_REF
@@ -96,7 +97,7 @@ WORKDIR /src
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/src/target \
     cargo build --release --locked -p cln-lsps && \
-    install -D -t /out/usr/local/libexec/c-lightning/plugins \
+    install -D -t /out/usr/libexec/c-lightning/plugins \
         target/release/cln-lsps-service target/release/cln-lsps-client
 
 ##################################
@@ -118,7 +119,7 @@ RUN lightningd --version && bitcoin-cli --version | head -1
 
 # Fail the build if the LSPS service is not the MPP one (only it has this option)
 RUN printf '{"jsonrpc":"2.0","id":1,"method":"getmanifest","params":{}}\n\n' \
-    | LIGHTNINGD_PLUGIN=1 timeout 10 /usr/local/libexec/c-lightning/plugins/cln-lsps-service \
+    | LIGHTNINGD_PLUGIN=1 timeout 10 /usr/libexec/c-lightning/plugins/cln-lsps-service \
     | grep -q dev-lsps2-collect-timeout
 
 # LSPS2 policy plugin: uv runs it, its deps (and Python) are installed now
