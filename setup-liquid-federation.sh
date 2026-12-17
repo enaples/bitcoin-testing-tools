@@ -13,8 +13,9 @@ NETWORK_NAME="bitcoin-testing-tools_default"
 LIQUID_IMAGE="liquid:23.3.1"
 NUM_NODES=5              # Total number of federation nodes
 REQUIRED_SIGS=3          # M in M-of-N multisig
-BASE_RPC_PORT=39884      # Starting RPC port
-BASE_P2P_PORT=39886      # Starting P2P port
+BASE_RPC_PORT=29884      # Starting RPC port
+BASE_P2P_PORT=29886      # Starting P2P port
+PORT_STEP=10             # Per-node port offset (keep all ports below 32768, the ephemeral range)
 BLOCK_TIME=5            # Seconds between blocks
 
 # Validation
@@ -127,8 +128,8 @@ echo "Step 5: Launching Federation ($NUM_NODES nodes)..."
 for i in $(seq 1 $NUM_NODES); do
     CONTAINER_NAME="liquid$i"
     VOLUME_NAME="bitcoin-testing-tools_shared_vol_liquid$i"
-    RPC_PORT=$((BASE_RPC_PORT + 1000 * (i - 1)))
-    P2P_PORT=$((BASE_P2P_PORT + 1000 * (i - 1)))
+    RPC_PORT=$((BASE_RPC_PORT + PORT_STEP * (i - 1)))
+    P2P_PORT=$((BASE_P2P_PORT + PORT_STEP * (i - 1)))
     
     # Clean up
     docker rm -f $CONTAINER_NAME 2>/dev/null || true
