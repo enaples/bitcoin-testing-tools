@@ -13,7 +13,7 @@ usr/local/bin/wait-for-bitcoind.sh
 rm -f /lightningd/node_id
 
 echo Starting c-lightning...
-lightningd --conf=/lightningd/lightning.conf --daemon
+lightningd --conf=/lightningd/lightning.conf --bind-addr="$(hostname -i):$CLN_PORT" --daemon
 
 until lightning-cli --conf=/lightningd/lightning.conf getinfo >/dev/null 2>&1; do
     sleep 1
