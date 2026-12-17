@@ -87,22 +87,26 @@ def lsps2_policy_getpolicy(request, token=None, **kwargs):
 
 @plugin.method("lsps2-policy-buy")
 def lsps2_policy_buy(request, opening_fee_params, payment_size_msat=None, **kwargs):
-    """Rejects peers with an existing channel; otherwise computes JIT capacity."""
+    """Rejects peers with an existing channel; otherwise computes JIT capacity.
+
+    The pinned cln-lsps-service sends only opening_fee_params and
+    payment_size_msat, so the existing-channel check runs only if a future
+    service version also sends the peer id.
+    """
     peer_id = extract_peer_id(request, kwargs)
     if not peer_id:
         plugin.log(
-            f"lsps2-policy-buy missing peer_id; received params: {request.params}",
-            level="warn",
+            "lsps2-policy-buy: no peer id from lsps-plugin, skipping existing-channel check",
+            level="debug",
         )
-        raise ValueError("peer_id not provided by lsps-plugin; cannot check existing channels")
-
-    existing_channels = [
-        ch
-        for ch in plugin.rpc.listpeerchannels(id=peer_id).get("channels", [])
-        if ch.get("state") not in CLOSED_OR_CLOSING_STATES
-    ]
-    if existing_channels:
-        raise ValueError(f"peer {peer_id} already has an active or pending channel")
+    else:
+        existing_channels = [
+            ch
+            for ch in plugin.rpc.listpeerchannels(id=peer_id).get("channels", [])
+            if ch.get("state") not in CLOSED_OR_CLOSING_STATES
+        ]
+        if existing_channels:
+            raise ValueError(f"peer {peer_id} already has an active or pending channel")
 
     if payment_size_msat is None:
         capacity_sats = DEFAULT_VAR_CAPACITY_SATS
